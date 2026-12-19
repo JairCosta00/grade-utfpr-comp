@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Engenharia da Computação — UTFPR</title>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=D8e0xrylQq-w7-eNG1OS8cxq97Yjytt0-tewGvGUj-pOGcBKrnEwOco1qtp4hkU2Xu-SYa1ufJHvQR8I9EGA9MZfs94iVuo3J0z_6zquT6Y8sMxf_-Ol40lj8oPpYgvzeobXmkxCoSjtyKMuqWYFq_YMV9Ry-zx8XiAWdZWcX-FDJwoD4FHA41vh0FOPHLhVv_9GEzd9EpPW4R500EfLZpHLg-pj1ts06q0P1phEO1vhrQoaWky2tJVZfZddPFy5y5m7_NihU01bskGj_elR4GiQIDrnv6WS4Pu-xlFszNOyL45Y1N-KmZnJ3Q2Ltt3z" charset="UTF-8"></script><style>
+    :root {
+      --header-height: 0px;
+      --ha-card-background: #ffffff;
+      --card-background-color: #ffffff;
+      --divider-color: #e2e8f0;
+      --ha-card-border-radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <grade-utfpr-card id="card"></grade-utfpr-card>
+
+  <script>
+  /* Grade Curricular Interativa — Engenharia da Computação (UTFPR - Câmpus Apucarana, Matriz 32)
+   * IMPORTANTE: Não mude a ordem dos itens já existentes em COURSES,
+   * pois o estado salvo no navegador (localStorage) usa a posição (bit) de cada matéria.
+   * Novas matérias devem sempre ser adicionadas no FINAL da lista.
+   * Estado salvo: v1:<concluidas_hex>|<cursando_hex>|<periodo_atual>
+   */
+  (() => {
+    const COURSES = [
+      // Núcleo geral / Humanas / Outros
+      { id: 'OFCO5A', name: 'Oficina de Integração 1', area: 'geral', prereqs: [], period: 5, minPeriod: 5 },
+      { id: 'OFCO8B', name: 'Oficina de Integração 2', area: 'geral', prereqs: [], period: 8, minPeriod: 8 },
+      { id: 'ENCO8A', name: 'Economia', area: 'geral', prereqs: [], period: 8 },
+      { id: 'EOCO7A', name: 'Empreendedorismo', area: 'geral', prereqs: [], period: 7 },
+      { id: 'EACO7A', name: 'Estágio Curr. Obrigatório', area: 'geral', prereqs: [], period: 7, minPeriod: 7 },
+      { id: 'QUCO4A', name: 'Química Geral', area: 'geral', prereqs: [], period: 4 },
+      { id: 'QECO4A', name: 'Química Experimental', area: 'geral', prereqs: [], period: 4 },
+      { id: 'CICO3A', name: 'Ciências do Ambiente', area: 'geral', prereqs: [], period: 3 },
+      { id: 'PECO2A', name: 'Metodologia de Pesquisa', area: 'geral', prereqs: [], period: 2 },
+      { id: 'TRCO9A', name: 'TCC 1', area: 'tcc', prereqs: ['PECO2A'], period: 9 },
+      { id: 'TRCO0B', name: 'TCC 2', area: 'tcc', prereqs: ['TRCO9A'], period: 10 },
+      { id: 'INCO2A', name: 'Inglês Instrumental', area: 'geral', prereqs: [], period: 2 },
+      { id: 'AICO2A', name: 'Atividades Complementares', area: 'geral', prereqs: [], period: 2 },
+      { id: 'MECO1A', name: 'Materiais e Equip. Elétricos', area: 'elet', prereqs: [], period: 1 },
+      { id: 'LICO1A', name: 'Comunicação Linguística', area: 'geral', prereqs: [], period: 1 },
+      { id: 'ECCO1A', name: 'Intr. à Eng. de Computação', area: 'geral', prereqs: [], period: 1 },
+      { id: 'DECO1A', name: 'Desenho Técnico', area: 'elet', prereqs: [], period: 1 },
+
+      // Matemática / Física / Elétrica / Controle / Eletrônica
+      { id: 'CGCO1A', name: 'Cálculo Dif. e Integral 1', area: 'mat', prereqs: [], period: 1 },
+      { id: 'POCO5A', name: 'Probabilidade e Estatística', area: 'mat', prereqs: ['CGCO1A'], period: 5 },
+      { id: 'GACO1A', name: 'Geometria Analítica', area: 'mat', prereqs: [], period: 1 },
+      { id: 'ALCO2A', name: 'Álgebra Linear', area: 'mat', prereqs: ['GACO1A'], period: 2 },
+      { id: 'CGCO2B', name: 'Cálculo Dif. e Integral 2', area: 'mat', prereqs: ['CGCO1A', 'GACO1A'], period: 2 },
+      { id: 'CGCO3C', name: 'Cálculo Dif. e Integral 3', area: 'mat', prereqs: ['CGCO2B'], period: 3 },
+      { id: 'EFCO3A', name: 'Equações Dif. Ordinárias', area: 'mat', prereqs: ['ALCO2A', 'CGCO2B'], period: 3 },
+      { id: 'CLCO5A', name: 'Cálculo Numérico', area: 'mat', prereqs: ['CGCO2B', 'FDCO1A'], period: 5 },
+      { id: 'FTCO2A', name: 'Física Teórica 1', area: 'elet', prereqs: ['CGCO1A'], period: 2 },
+      { id: 'FTCO3B', name: 'Física Teórica 2', area: 'elet', prereqs: ['FTCO2A'], period: 3 },
+      { id: 'FTCO4C', name: 'Física Teórica 3', area: 'elet', prereqs: ['FTCO3B'], period: 4 },
+      { id: 'FECO3A', name: 'Física Experimental 1', area: 'elet', prereqs: ['FTCO2A'], period: 3 },
+      { id: 'FECO4B', name: 'Física Experimental 2', area: 'elet', prereqs: ['FTCO3B', 'FECO3A'], period: 4 },
+      { id: 'FUCO5A', name: 'Análise de Circ. Elétricos 1', area: 'elet', prereqs: ['FTCO4C'], period: 5 },
+      { id: 'SLCO4A', name: 'Análise de Sistemas Lineares', area: 'elet', prereqs: ['EFCO3A'], period: 4 },
+      { id: 'PDCO6A', name: 'Proc. Digital de Sinais', area: 'sist', prereqs: ['SLCO4A'], period: 6 },
+      { id: 'FNCO6A', name: 'Fundamentos de Controle', area: 'elet', prereqs: ['SLCO4A'], period: 6 },
+      { id: 'CDCO7A', name: 'Controle Digital', area: 'elet', prereqs: ['FNCO6A', 'PDCO6A'], period: 7 },
+      { id: 'EECO6A', name: 'Eletrônica A', area: 'elet', prereqs: ['FUCO5A'], period: 6 },
+      { id: 'ELCO7A', name: 'Eletrônica B', area: 'elet', prereqs: ['EECO6A'], period: 7 },
+      { id: 'IECO8A', name: 'Instrumentação Eletrônica', area: 'elet', prereqs: ['ELCO7A'], period: 8 },
+
+      // Hardware / Arquitetura / Redes / Sistemas
+      { id: 'CICO2A', name: 'Circuitos Digitais', area: 'elet', prereqs: [], period: 2 },
+      { id: 'ARCO3A', name: 'Arquit. e Org. de Computadores', area: 'elet', prereqs: ['CICO2A'], period: 3 },
+      { id: 'SICO5A', name: 'Sistemas Digitais', area: 'elet', prereqs: ['CICO2A'], period: 5 },
+      { id: 'CDCO5A', name: 'Comunicação de Dados', area: 'sist', prereqs: ['SLCO4A'], period: 5 },
+      { id: 'SOCO5A', name: 'Sistemas Operacionais', area: 'sist', prereqs: ['ARCO3A'], period: 5 },
+      { id: 'LRCO7A', name: 'Lógica Reconfigurável', area: 'sist', prereqs: ['SICO5A'], period: 7 },
+      { id: 'STCO7A', name: 'Sistemas Microcontrolados', area: 'elet', prereqs: ['SICO5A', 'EECO6A'], period: 7 },
+      { id: 'RECO6A', name: 'Redes de Computadores', area: 'sist', prereqs: ['CDCO5A', 'SOCO5A'], period: 6 },
+      { id: 'SECO8A', name: 'Sistemas Embarcados', area: 'sist', prereqs: ['SOCO5A', 'STCO7A'], period: 8 },
+      { id: 'SSCO9A', name: 'Segurança e Auditoria de Sistemas', area: 'sist', prereqs: ['RECO6A', 'SOCO5A'], period: 9 },
+      { id: 'SDCO8A', name: 'Sistemas Distribuídos', area: 'sist', prereqs: ['SOCO5A', 'RECO6A'], period: 8 },
+
+      // Programação / Software / Computação
+      { id: 'FDCO1A', name: 'Fund. de Programação 1', area: 'comp', prereqs: [], period: 1 },
+      { id: 'FDCO2B', name: 'Fund. de Programação 2', area: 'comp', prereqs: ['FDCO1A'], period: 2 },
+      { id: 'POCO4A', name: 'Prog. Orientada a Objetos', area: 'comp', prereqs: ['FDCO2B'], period: 4 },
+      { id: 'BDCO4A', name: 'Banco de Dados', area: 'comp', prereqs: ['FDCO2B'], period: 4 },
+      { id: 'DWCO8A', name: 'Desenv. de Aplicações Web', area: 'comp', prereqs: ['FDCO2B'], period: 8 },
+      { id: 'EDCO3A', name: 'Estrutura de Dados 1', area: 'comp', prereqs: ['FDCO2B'], period: 3 },
+      { id: 'ENCO6A', name: 'Engenharia de Software', area: 'comp', prereqs: ['POCO4A'], period: 6 },
+      { id: 'EDCO4B', name: 'Estrutura de Dados 2', area: 'comp', prereqs: ['EDCO3A'], period: 4 },
+      { id: 'SICO7A', name: 'Sistemas Inteligentes 1', area: 'comp', prereqs: ['EDCO3A'], period: 7 },
+      { id: 'LCCO1A', name: 'Intr. à Lógica p/ Computação', area: 'mat', prereqs: [], period: 1 },
+      { id: 'MDCO3A', name: 'Matemática Discreta', area: 'mat', prereqs: ['LCCO1A'], period: 3 },
+      { id: 'TCCO5A', name: 'Teoria da Computação', area: 'comp', prereqs: ['EDCO3A', 'MDCO3A'], period: 5 },
+      { id: 'CPCO6A', name: 'Compiladores', area: 'comp', prereqs: ['TCCO5A'], period: 6 },
+    ];
+
+    const COURSE_MAP = Object.fromEntries(COURSES.map((c) => [c.id, c]));
+    const CHILDREN = Object.fromEntries(COURSES.map((c) => [c.id, []]));
+    COURSES.forEach((c) => {
+      c.prereqs.forEach((p) => {
+        if (CHILDREN[p]) CHILDREN[p].push(c.id);
+      });
+    });
+
+    const depthMemo = {};
+    const getDepth = (id, stack = new Set()) => {
+      if (depthMemo[id] !== undefined) return depthMemo[id];
+      if (stack.has(id)) return 0;
+      stack.add(id);
+      const c = COURSE_MAP[id];
+      const d = !c || c.prereqs.length === 0 ? 0 : Math.max(...c.prereqs.map((p) => getDepth(p, stack) + 1));
+      stack.delete(id);
+      depthMemo[id] = d;
+      return d;
+    };
+
+    const getAncestors = (id) => {
+      const set = new Set();
+      const walk = (cur) => {
+        COURSE_MAP[cur]?.prereqs.forEach((p) => {
+          if (!set.has(p)) {
+            set.add(p);
+            walk(p);
+          }
+        });
+      };
+      walk(id);
+      return set;
+    };
+
+    const getDescendants = (id) => {
+      const set = new Set();
+      const walk = (cur) => {
+        (CHILDREN[cur] || []).forEach((n) => {
+          if (!set.has(n)) {
+            set.add(n);
+            walk(n);
+          }
+        });
+      };
+      walk(id);
+      return set;
+    };
+
+    const LINKED = COURSES.filter((c) => c.prereqs.length > 0 || CHILDREN[c.id].length > 0);
+    const INDEPENDENT = COURSES.filter((c) => c.prereqs.length === 0 && CHILDREN[c.id].length === 0);
+
+    // Agrupamento em colunas por nível + ordenação por trilha para reduzir cruzamentos
+    const ROOT_ORDER = { PECO2A: 0, CGCO1A: 1, GACO1A: 2, CICO2A: 3, FDCO1A: 4, LCCO1A: 5 };
+    const AREA_ORDER = { tcc: 0, geral: 1, elet: 2, mat: 3, sist: 4, comp: 5 };
+
+    const COLS = [];
+    LINKED.forEach((c) => {
+      const d = getDepth(c.id);
+      if (!COLS[d]) COLS[d] = [];
+      COLS[d].push(c);
+    });
+
+    const posMap = {};
+    if (COLS[0]) {
+      COLS[0].sort((a, b) => (ROOT_ORDER[a.id] ?? 99) - (ROOT_ORDER[b.id] ?? 99));
+      COLS[0].forEach((c, i) => {
+        posMap[c.id] = COLS[0].length > 1 ? i / (COLS[0].length - 1) : 0.5;
+      });
+    }
+    for (let d = 1; d < COLS.length; d++) {
+      const col = COLS[d];
+      if (!col) continue;
+      col.sort((a, b) => {
+        const avg = (x) => {
+          const vals = x.prereqs.map((p) => posMap[p]).filter((v) => v !== undefined);
+          return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : 0.5;
+        };
+        const diff = avg(a) - avg(b);
+        if (Math.abs(diff) > 0.001) return diff;
+        const aDiff = (AREA_ORDER[a.area] ?? 9) - (AREA_ORDER[b.area] ?? 9);
+        if (aDiff !== 0) return aDiff;
+        return b.prereqs.length - a.prereqs.length;
+      });
+      col.forEach((c, i) => {
+        posMap[c.id] = col.length > 1 ? i / (col.length - 1) : 0.5;
+      });
+    }
+
+    const STATUS_META = {
+      done: { label: 'Concluída' },
+      doing: { label: 'Cursando' },
+      available: { label: 'Liberada' },
+      next: { label: 'Próximo período' },
+      blocked: { label: 'Bloqueada' },
+    };
+
+    class GradeUtfprCard extends HTMLElement {
+      constructor() {
+        super();
+        this.attachShadow({ mode: 'open' });
+        this._done = new Set();
+        this._doing = new Set();
+        this._currentPeriod = 0; // 0 = sem trava de período; 1..10 = período atual
+        this._filter = 'all';
+        this._selected = null;
+        this._built = false;
+        this._storageKey = 'grade_utfpr_card_v1';
+        this._ro = new ResizeObserver(() => this._drawLines());
+        this._onKeyDown = (e) => {
+          if (e.key === 'Escape' && this._selected) {
+            this._selected = null;
+            this._renderDetail();
+            this._updateVisuals();
+          }
+        };
+      }
+
+      connectedCallback() {
+        window.addEventListener('keydown', this._onKeyDown);
+        if (!this._built) {
+          this._decode(this._readStorage());
+          this._buildShell();
+        } else {
+          this._observeCanvas();
+        }
+      }
+
+      disconnectedCallback() {
+        window.removeEventListener('keydown', this._onKeyDown);
+        this._ro.disconnect();
+      }
+
+      _readStorage() {
+        try {
+          return localStorage.getItem(this._storageKey) || 'v1:0|0|0';
+        } catch {
+          return 'v1:0|0|0';
+        }
+      }
+
+      _writeStorage(val) {
+        try {
+          localStorage.setItem(this._storageKey, val);
+        } catch {
+          // Navegador sem permissão de armazenamento local
+        }
+      }
+
+      _encode() {
+        let doneMask = 0n;
+        let doingMask = 0n;
+        COURSES.forEach((c, idx) => {
+          if (this._done.has(c.id)) doneMask |= 1n << BigInt(idx);
+          if (this._doing.has(c.id)) doingMask |= 1n << BigInt(idx);
+        });
+        return `v1:${doneMask.toString(16)}|${doingMask.toString(16)}|${this._currentPeriod}`;
+      }
+
+      _decode(raw) {
+        this._done = new Set();
+        this._doing = new Set();
+        this._currentPeriod = 0;
+        if (!raw || !raw.startsWith('v1:')) return;
+        const parts = raw.slice(3).split('|');
+        if (parts.length !== 2 && parts.length !== 3) return;
+        try {
+          const doneMask = BigInt('0x' + (parts[0] || '0'));
+          const doingMask = BigInt('0x' + (parts[1] || '0'));
+          COURSES.forEach((c, idx) => {
+            const bit = 1n << BigInt(idx);
+            if ((doneMask & bit) !== 0n) this._done.add(c.id);
+            else if ((doingMask & bit) !== 0n) this._doing.add(c.id);
+          });
+          if (parts.length === 3 && /^\d+$/.test(parts[2])) {
+            const p = parseInt(parts[2], 10);
+            this._currentPeriod = p >= 0 && p <= 10 ? p : 0;
+          }
+        } catch (e) {
+          console.warn('grade-utfpr: estado inválido', raw, e);
+        }
+      }
+
+      _save() {
+        this._writeStorage(this._encode());
+      }
+
+      _periodCheck(c) {
+        const p = this._currentPeriod;
+        if (!p || p < 1) {
+          return { active: false, okNow: true, okNext: true, requiredPeriod: c.minPeriod || null, isMinRule: Boolean(c.minPeriod) };
+        }
+        // Regra UTFPR: no período P o aluno pode pegar disciplinas até P+2.
+        // Disciplinas com pré-requisito explícito "Período: X" (minPeriod) exigem estar no período X.
+        const horizonReq = Math.max(1, c.period - 2);
+        const requiredPeriod = c.minPeriod ? Math.max(c.minPeriod, horizonReq) : horizonReq;
+        return {
+          active: true,
+          okNow: p >= requiredPeriod,
+          okNext: p + 1 >= requiredPeriod,
+          requiredPeriod,
+          isMinRule: Boolean(c.minPeriod),
+        };
+      }
+
+      _statusOf(id) {
+        if (this._done.has(id)) return 'done';
+        if (this._doing.has(id)) return 'doing';
+        const c = COURSE_MAP[id];
+        const prereqs = c.prereqs;
+        const pc = this._periodCheck(c);
+        if (prereqs.every((p) => this._done.has(p)) && pc.okNow) return 'available';
+        if (prereqs.every((p) => this._done.has(p) || this._doing.has(p)) && pc.okNext) return 'next';
+        return 'blocked';
+      }
+
+      _setPeriod(val) {
+        const p = Number(val);
+        const clamped = Number.isInteger(p) ? Math.max(0, Math.min(10, p)) : 0;
+        if (clamped === this._currentPeriod) return;
+        this._currentPeriod = clamped;
+        this._save();
+        this._updateAll();
+      }
+
+      _setCourseStatus(id, target) {
+        this._done.delete(id);
+        this._doing.delete(id);
+        if (target === 'done') this._done.add(id);
+        if (target === 'doing') this._doing.add(id);
+        this._save();
+        this._updateAll();
+      }
+
+      _matchesFilter(st) {
+        if (this._filter === 'all') return true;
+        if (this._filter === 'pending') return st !== 'done';
+        return st === this._filter;
+      }
+
+      _buildShell() {
+        this._built = true;
+        this.shadowRoot.innerHTML = `
+          <style>
+            :host {
+              display: block;
+              font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            }
+
+            /* Tema Claro */
+            .wrap {
+              --surface-soft: #f8fafc;
+              --surface-panel: rgba(255, 255, 255, 0.96);
+              --text-main: #0f172a;
+              --text-muted: #64748b;
+              --line-subtle: #e2e8f0;
+              --btn-bg: #f1f5f9;
+              --btn-border: #cbd5e1;
+              --btn-hover: #e2e8f0;
+              --btn-active-bg: #0f172a;
+              --btn-active-text: #ffffff;
+              --btn-active-border: #0f172a;
+              --edge-color: #94a3b8;
+              --edge-opacity: 0.6;
+              --shadow-pop: 0 12px 30px rgba(15, 23, 42, 0.16);
+              --track-bg: #e2e8f0;
+              --badge-bg: rgba(15, 23, 42, 0.07);
+
+              --c-done-bg: #dcfce7;
+              --c-done-border: #16a34a;
+              --c-done-text: #14532d;
+
+              --c-doing-bg: #e0f2fe;
+              --c-doing-border: #0284c7;
+              --c-doing-text: #0c4a6e;
+
+              --c-avail-bg: #fef3c7;
+              --c-avail-border: #d97706;
+              --c-avail-text: #78350f;
+
+              --c-next-bg: #f3e8ff;
+              --c-next-border: #9333ea;
+              --c-next-text: #581c87;
+
+              --c-block-bg: #f1f5f9;
+              --c-block-border: #cbd5e1;
+              --c-block-text: #475569;
+
+              --select-ring: #0f172a;
+
+              background: var(--ha-card-background, #ffffff);
+              color: var(--text-main);
+              border-radius: var(--ha-card-border-radius, 12px);
+              border: 1px solid var(--divider-color, var(--line-subtle));
+              padding: 12px 16px;
+              box-sizing: border-box;
+              min-height: calc(100vh - var(--header-height, 0px) - 24px);
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              position: relative;
+            }
+
+            /* Cabeçalho único: título + período + filtros + progresso */
+            .header {
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: 10px 16px;
+              padding-bottom: 10px;
+              border-bottom: 1px solid var(--line-subtle);
+            }
+            .title-box {
+              display: flex;
+              align-items: baseline;
+              gap: 8px;
+              white-space: nowrap;
+            }
+            h2 {
+              margin: 0;
+              font-size: 17px;
+              font-weight: 700;
+              letter-spacing: -0.01em;
+            }
+
+            .title-row {
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              gap: 10px 14px;
+            }
+            .period-box {
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              padding: 3px 8px 3px 10px;
+              border-radius: 999px;
+              background: var(--surface-soft);
+              border: 1px solid var(--btn-border);
+              font-size: 12px;
+              white-space: nowrap;
+            }
+            .period-label {
+              font-weight: 600;
+              color: var(--text-muted);
+            }
+            .period-ctrl {
+              display: inline-flex;
+              align-items: center;
+              gap: 2px;
+            }
+            .p-step {
+              width: 22px;
+              height: 22px;
+              padding: 0;
+              border-radius: 999px;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 13px;
+              font-weight: 700;
+              line-height: 1;
+            }
+            .p-step:disabled {
+              opacity: 0.35;
+              cursor: default;
+            }
+            #periodSelect {
+              appearance: none;
+              -webkit-appearance: none;
+              border: 1px solid transparent;
+              border-radius: 6px;
+              background: var(--btn-bg);
+              color: var(--text-main);
+              font: inherit;
+              font-weight: 700;
+              font-size: 12px;
+              padding: 2px 6px;
+              min-width: 44px;
+              text-align: center;
+              text-align-last: center;
+              cursor: pointer;
+              font-variant-numeric: tabular-nums;
+            }
+            #periodSelect:hover {
+              background: var(--btn-hover);
+            }
+            #periodSelect option {
+              background: #ffffff;
+              color: #0f172a;
+            }
+            .period-hint {
+              font-size: 11px;
+              font-weight: 600;
+              padding: 1px 7px;
+              border-radius: 999px;
+              background: var(--badge-bg);
+              color: var(--text-muted);
+              font-variant-numeric: tabular-nums;
+            }
+
+            .filters {
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              gap: 6px;
+            }
+            button {
+              cursor: pointer;
+              font: inherit;
+              color: var(--text-main);
+              border: 1px solid var(--btn-border);
+              background: var(--btn-bg);
+              border-radius: 8px;
+              transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.08s;
+            }
+            button:hover { background: var(--btn-hover); }
+
+            .f-btn {
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              font-size: 12px;
+              font-weight: 600;
+              padding: 5px 10px;
+              border-radius: 999px;
+            }
+            .f-btn .dot {
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              flex-shrink: 0;
+            }
+            .f-btn .cnt {
+              font-size: 11px;
+              font-weight: 700;
+              padding: 1px 6px;
+              border-radius: 999px;
+              background: var(--badge-bg);
+              font-variant-numeric: tabular-nums;
+            }
+            .f-btn.active {
+              background: var(--btn-active-bg);
+              border-color: var(--btn-active-border);
+              color: var(--btn-active-text);
+            }
+            .f-btn.active .cnt {
+              background: rgba(128, 128, 128, 0.28);
+              color: inherit;
+            }
+
+            .progress-box {
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              min-width: 190px;
+              margin-left: auto;
+            }
+            .bar {
+              flex: 1;
+              min-width: 100px;
+              height: 9px;
+              background: var(--track-bg);
+              border-radius: 999px;
+              overflow: hidden;
+            }
+            .bar > div {
+              height: 100%;
+              background: linear-gradient(90deg, #10b981, #16a34a);
+              transition: width 0.22s ease;
+              border-radius: 999px;
+            }
+            .pct {
+              font-size: 12.5px;
+              font-weight: 700;
+              white-space: nowrap;
+              font-variant-numeric: tabular-nums;
+            }
+
+            /* Área principal do fluxograma ocupando toda a largura e altura */
+            .graph-scroll {
+              flex: 1 1 auto;
+              overflow-x: auto;
+              overflow-y: hidden;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              padding: 6px 4px 12px;
+            }
+            .graph-canvas {
+              position: relative;
+              width: 100%;
+              min-width: 1120px;
+              display: grid;
+              grid-template-columns: repeat(${COLS.length}, minmax(126px, 1fr));
+              gap: clamp(14px, 1.8vw, 28px);
+              padding: 2px 2px 6px;
+              box-sizing: border-box;
+            }
+            svg.edges {
+              position: absolute;
+              top: 0;
+              left: 0;
+              pointer-events: none;
+              z-index: 0;
+            }
+            svg.edges path {
+              fill: none;
+              stroke: var(--edge-color);
+              stroke-opacity: var(--edge-opacity);
+              stroke-width: 1.5;
+              transition: opacity 0.14s, stroke 0.14s, stroke-width 0.14s;
+            }
+            svg.edges path.hl-anc {
+              stroke: var(--c-avail-border);
+              stroke-opacity: 1;
+              stroke-width: 2.4;
+            }
+            svg.edges path.hl-desc {
+              stroke: var(--c-done-border);
+              stroke-opacity: 1;
+              stroke-width: 2.4;
+            }
+            svg.edges path.dim {
+              opacity: 0.08;
+            }
+            .m-default { fill: var(--edge-color); fill-opacity: 0.85; }
+            .m-anc { fill: var(--c-avail-border); }
+            .m-desc { fill: var(--c-done-border); }
+
+            .col {
+              display: flex;
+              flex-direction: column;
+              justify-content: space-evenly;
+              gap: 7px;
+              z-index: 1;
+              min-width: 0;
+            }
+            .col-head {
+              font-size: 10px;
+              font-weight: 700;
+              text-transform: uppercase;
+              letter-spacing: 0.07em;
+              color: var(--text-muted);
+              text-align: center;
+              padding-bottom: 2px;
+              flex: 0 0 auto;
+            }
+            .col-body {
+              flex: 1;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-evenly;
+              gap: 7px;
+            }
+
+            /* Cartão de disciplina */
+            .node {
+              position: relative;
+              border-radius: 9px;
+              padding: 7px 9px;
+              cursor: pointer;
+              border: 1.5px solid var(--c-block-border);
+              border-left-width: 4px;
+              background: var(--c-block-bg);
+              color: var(--c-block-text);
+              transition: opacity 0.14s, transform 0.1s, box-shadow 0.14s, border-color 0.14s;
+              user-select: none;
+              box-sizing: border-box;
+              min-width: 0;
+            }
+            .node:hover {
+              transform: translateY(-1px);
+              box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            }
+            .node .meta {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 4px;
+              font-size: 10px;
+              font-weight: 600;
+              opacity: 0.82;
+              margin-bottom: 2px;
+              font-variant-numeric: tabular-nums;
+            }
+            .node .meta-right {
+              display: inline-flex;
+              align-items: center;
+              gap: 3px;
+              flex-shrink: 0;
+            }
+            .node .per-tag {
+              font-size: 9.5px;
+              font-weight: 650;
+              opacity: 0.82;
+            }
+            .node .lock-ico {
+              font-size: 9.5px;
+              line-height: 1;
+            }
+            .node .impact {
+              padding: 0 4px;
+              border-radius: 4px;
+              background: var(--badge-bg);
+              font-size: 9.5px;
+              font-weight: 700;
+            }
+            .node .title {
+              font-weight: 650;
+              font-size: 11.8px;
+              line-height: 1.22;
+              overflow-wrap: break-word;
+            }
+
+            .node.st-done {
+              background: var(--c-done-bg);
+              border-color: var(--c-done-border);
+              color: var(--c-done-text);
+            }
+            .node.st-doing {
+              background: var(--c-doing-bg);
+              border-color: var(--c-doing-border);
+              color: var(--c-doing-text);
+            }
+            .node.st-available {
+              background: var(--c-avail-bg);
+              border-color: var(--c-avail-border);
+              color: var(--c-avail-text);
+            }
+            .node.st-next {
+              background: var(--c-next-bg);
+              border-color: var(--c-next-border);
+              color: var(--c-next-text);
+            }
+            .node.st-blocked {
+              background: var(--c-block-bg);
+              border-color: var(--c-block-border);
+              color: var(--c-block-text);
+            }
+
+            .node.selected {
+              box-shadow: 0 0 0 2.5px var(--select-ring);
+              z-index: 3;
+            }
+            .node.hl-anc {
+              box-shadow: 0 0 0 2px var(--c-avail-border);
+            }
+            .node.hl-desc {
+              box-shadow: 0 0 0 2px var(--c-done-border);
+            }
+            .node.dimmed {
+              opacity: 0.2;
+            }
+
+            /* Independentes em 2 linhas simétricas de 7 no desktop */
+            .indep-section {
+              border-top: 1px solid var(--line-subtle);
+              padding-top: 10px;
+            }
+            .indep-head {
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: space-between;
+              align-items: center;
+              gap: 6px;
+              margin-bottom: 7px;
+              font-size: 11.5px;
+              font-weight: 700;
+              color: var(--text-muted);
+            }
+            .indep-hint {
+              font-size: 11px;
+              font-weight: 500;
+              opacity: 0.85;
+            }
+            .indep-grid {
+              display: grid;
+              grid-template-columns: repeat(7, minmax(0, 1fr));
+              gap: 8px;
+            }
+            @media (max-width: 1280px) {
+              .indep-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+            }
+            @media (max-width: 820px) {
+              .indep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            }
+
+            /* Painel flutuante de detalhes */
+            .detail {
+              display: none;
+              position: sticky;
+              bottom: 10px;
+              z-index: 25;
+              background: var(--surface-panel);
+              backdrop-filter: blur(10px);
+              -webkit-backdrop-filter: blur(10px);
+              border: 1.5px solid var(--c-doing-border);
+              border-radius: 12px;
+              padding: 10px 14px;
+              box-shadow: var(--shadow-pop);
+            }
+            .detail.show { display: block; }
+            .detail-top {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 10px 16px;
+              justify-content: space-between;
+              align-items: center;
+            }
+            .detail-title {
+              font-size: 14.5px;
+              font-weight: 700;
+              color: var(--text-main);
+            }
+            .detail-sub {
+              font-size: 12px;
+              color: var(--text-muted);
+              margin-top: 1px;
+            }
+            .status-actions {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 6px;
+              align-items: center;
+            }
+            .status-actions button {
+              font-size: 12px;
+              font-weight: 600;
+              padding: 6px 11px;
+            }
+            .status-actions button.s-done.active {
+              background: var(--c-done-bg);
+              border-color: var(--c-done-border);
+              color: var(--c-done-text);
+            }
+            .status-actions button.s-doing.active {
+              background: var(--c-doing-bg);
+              border-color: var(--c-doing-border);
+              color: var(--c-doing-text);
+            }
+            .status-actions button.s-pend.active {
+              background: var(--btn-active-bg);
+              border-color: var(--btn-active-border);
+              color: var(--btn-active-text);
+            }
+            .detail-links {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px 20px;
+              margin-top: 8px;
+              padding-top: 8px;
+              border-top: 1px solid var(--line-subtle);
+              font-size: 12px;
+            }
+            .link-group {
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              gap: 4px;
+            }
+            .link-group strong {
+              color: var(--text-muted);
+              font-size: 11px;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              margin-right: 4px;
+            }
+            .chip {
+              font-size: 11px;
+              font-weight: 600;
+              padding: 3px 8px;
+              border-radius: 999px;
+            }
+            .per-badge {
+              font-size: 11px;
+              font-weight: 600;
+              padding: 3px 9px;
+              border-radius: 999px;
+              border: 1px solid var(--btn-border);
+              background: var(--btn-bg);
+              color: var(--text-main);
+            }
+            .per-badge.ok {
+              background: var(--c-done-bg);
+              border-color: var(--c-done-border);
+              color: var(--c-done-text);
+            }
+            .per-badge.next {
+              background: var(--c-next-bg);
+              border-color: var(--c-next-border);
+              color: var(--c-next-text);
+            }
+            .per-badge.block {
+              background: var(--c-block-bg);
+              border-color: var(--c-block-border);
+              color: var(--c-block-text);
+            }
+          </style>
+
+          <div class="wrap theme-light">
+            <div class="header">
+              <div class="title-row">
+                <div class="title-box">
+                  <h2>Engenharia da Computação</h2>
+                </div>
+                <div class="period-box" title="Regra UTFPR: no período P você pode cursar disciplinas até P+2 (exceto as com requisito explícito de período).">
+                  <span class="period-label">Período</span>
+                  <div class="period-ctrl">
+                    <button class="p-step" id="pMinus" data-p-step="-1" title="Período anterior" aria-label="Período anterior">−</button>
+                    <select id="periodSelect" aria-label="Período atual">
+                      <option value="0">—</option>
+                      ${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${i + 1}º</option>`).join('')}
+                    </select>
+                    <button class="p-step" id="pPlus" data-p-step="1" title="Próximo período" aria-label="Próximo período">+</button>
+                  </div>
+                  <span class="period-hint" id="periodHint">sem trava</span>
+                </div>
+              </div>
+
+              <div class="filters" id="filters">
+                <button class="f-btn active" data-f="all">Todas <span class="cnt" id="cAll">0</span></button>
+                <button class="f-btn" data-f="done"><i class="dot" style="background:var(--c-done-border)"></i>Concluídas <span class="cnt" id="cDone">0</span></button>
+                <button class="f-btn" data-f="doing"><i class="dot" style="background:var(--c-doing-border)"></i>Cursando <span class="cnt" id="cDoing">0</span></button>
+                <button class="f-btn" data-f="available"><i class="dot" style="background:var(--c-avail-border)"></i>Liberadas <span class="cnt" id="cAvail">0</span></button>
+                <button class="f-btn" data-f="next"><i class="dot" style="background:var(--c-next-border)"></i>Próx. sem. <span class="cnt" id="cNext">0</span></button>
+                <button class="f-btn" data-f="blocked"><i class="dot" style="background:var(--c-block-border)"></i>Bloqueadas <span class="cnt" id="cBlock">0</span></button>
+                <button class="f-btn" data-f="pending">Faltam <span class="cnt" id="cPend">0</span></button>
+              </div>
+
+              <div class="progress-box">
+                <div class="bar"><div id="barFill" style="width:0%"></div></div>
+                <span class="pct" id="pctText">0/${COURSES.length} · 0%</span>
+              </div>
+            </div>
+
+            <div class="graph-scroll" id="graphScroll">
+              <div class="graph-canvas" id="graphCanvas">
+                <svg class="edges" id="edgesSvg">
+                  <defs>
+                    <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                      <path class="m-default" d="M0,0 L6,3 L0,6 Z"></path>
+                    </marker>
+                    <marker id="arrAnc" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                      <path class="m-anc" d="M0,0 L6,3 L0,6 Z"></path>
+                    </marker>
+                    <marker id="arrDesc" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                      <path class="m-desc" d="M0,0 L6,3 L0,6 Z"></path>
+                    </marker>
+                  </defs>
+                  <g id="edgeGroup"></g>
+                </svg>
+                ${COLS.map(
+                  (col, i) => `
+                  <div class="col">
+                    <div class="col-head">Nível ${i + 1}</div>
+                    <div class="col-body">
+                      ${col.map((c) => this._nodeHtml(c)).join('')}
+                    </div>
+                  </div>`
+                ).join('')}
+              </div>
+            </div>
+
+            <div class="indep-section">
+              <div class="indep-head">
+                <span>Independentes (${INDEPENDENT.length})</span>
+                <span class="indep-hint">Clique: ver cadeia · Duplo clique: concluir/reabrir · Salvo automaticamente neste navegador</span>
+              </div>
+              <div class="indep-grid">
+                ${INDEPENDENT.map((c) => this._nodeHtml(c)).join('')}
+              </div>
+            </div>
+
+            <div class="detail" id="detail"></div>
+          </div>
+        `;
+
+        const sr = this.shadowRoot;
+
+        sr.getElementById('periodSelect').addEventListener('change', (e) => {
+          this._setPeriod(e.target.value);
+        });
+
+        sr.querySelector('.period-ctrl').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-p-step]');
+          if (!btn) return;
+          const delta = parseInt(btn.dataset.pStep, 10);
+          this._setPeriod(this._currentPeriod + delta);
+        });
+
+        sr.getElementById('filters').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-f]');
+          if (!btn) return;
+          this._filter = btn.dataset.f;
+          sr.querySelectorAll('#filters button').forEach((b) => b.classList.toggle('active', b === btn));
+          this._updateVisuals();
+        });
+
+        sr.addEventListener('click', (e) => {
+          const node = e.target.closest('.node[data-id]');
+          if (node) {
+            this._selected = this._selected === node.dataset.id ? null : node.dataset.id;
+            this._renderDetail();
+            this._updateVisuals();
+            return;
+          }
+          const chip = e.target.closest('.chip[data-id]');
+          if (chip) {
+            const targetId = chip.dataset.id;
+            this._selected = targetId;
+            this._renderDetail();
+            this._updateVisuals();
+            sr.querySelector(`.node[data-id="${targetId}"]`)?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'nearest',
+              inline: 'center',
+            });
+            return;
+          }
+          const sb = e.target.closest('button[data-set]');
+          if (sb && this._selected) {
+            this._setCourseStatus(this._selected, sb.dataset.set);
+            return;
+          }
+          if (e.target.closest('button[data-close]')) {
+            this._selected = null;
+            this._renderDetail();
+            this._updateVisuals();
+          }
+        });
+
+        sr.addEventListener('dblclick', (e) => {
+          const node = e.target.closest('.node[data-id]');
+          if (!node) return;
+          const id = node.dataset.id;
+          this._selected = null;
+          this._setCourseStatus(id, this._done.has(id) ? 'pending' : 'done');
+        });
+
+        this._observeCanvas();
+        this._updateAll();
+      }
+
+      _observeCanvas() {
+        const canvas = this.shadowRoot?.getElementById('graphCanvas');
+        if (canvas) {
+          this._ro.disconnect();
+          this._ro.observe(canvas);
+        }
+      }
+
+      _nodeHtml(c) {
+        const impact = getDescendants(c.id).size;
+        const badge = impact > 0 ? `<span class="impact" title="Destrava ${impact} matéria${impact > 1 ? 's' : ''} à frente">+${impact}</span>` : '';
+        const perTitle = c.minPeriod
+          ? `${c.period}º período (exige estar no ${c.minPeriod}º período)`
+          : `${c.period}º período`;
+        return `
+          <div class="node" data-id="${c.id}">
+            <div class="meta">
+              <span>${c.id}</span>
+              <span class="meta-right">
+                <span class="per-tag" title="${perTitle}">${c.period}º${c.minPeriod ? '*' : ''}</span>
+                <span class="lock-ico" hidden></span>
+                ${badge}
+              </span>
+            </div>
+            <div class="title">${c.name}</div>
+          </div>
+        `;
+      }
+
+      _updateAll() {
+        if (!this._built) return;
+        const sr = this.shadowRoot;
+
+        const pSel = sr.getElementById('periodSelect');
+        const pHint = sr.getElementById('periodHint');
+        const pMinus = sr.getElementById('pMinus');
+        const pPlus = sr.getElementById('pPlus');
+        if (pSel) pSel.value = String(this._currentPeriod);
+        if (pMinus) pMinus.disabled = this._currentPeriod <= 0;
+        if (pPlus) pPlus.disabled = this._currentPeriod >= 10;
+        if (pHint) {
+          pHint.textContent = this._currentPeriod > 0
+            ? `até ${Math.min(10, this._currentPeriod + 2)}º`
+            : 'sem trava';
+        }
+
+        const counts = { done: 0, doing: 0, available: 0, next: 0, blocked: 0 };
+        COURSES.forEach((c) => counts[this._statusOf(c.id)]++);
+        const pending = COURSES.length - counts.done;
+        const pct = Math.round((counts.done / COURSES.length) * 100);
+
+        sr.getElementById('cAll').textContent = COURSES.length;
+        sr.getElementById('cDone').textContent = counts.done;
+        sr.getElementById('cDoing').textContent = counts.doing;
+        sr.getElementById('cAvail').textContent = counts.available;
+        sr.getElementById('cNext').textContent = counts.next;
+        sr.getElementById('cBlock').textContent = counts.blocked;
+        sr.getElementById('cPend').textContent = pending;
+
+        sr.getElementById('barFill').style.width = `${pct}%`;
+        sr.getElementById('pctText').textContent = `${counts.done}/${COURSES.length} · ${pct}%`;
+
+        this._renderDetail();
+        this._updateVisuals();
+      }
+
+      _renderDetail() {
+        const el = this.shadowRoot.getElementById('detail');
+        if (!this._selected) {
+          el.classList.remove('show');
+          el.innerHTML = '';
+          return;
+        }
+        const c = COURSE_MAP[this._selected];
+        const st = this._statusOf(c.id);
+        const impact = getDescendants(c.id).size;
+        const isDone = this._done.has(c.id);
+        const isDoing = this._doing.has(c.id);
+        const isPend = !isDone && !isDoing;
+
+        const pc = this._periodCheck(c);
+        let periodInfoHtml = '';
+        if (pc.active) {
+          const maxP = Math.min(10, this._currentPeriod + 2);
+          const cls = pc.okNow ? 'ok' : pc.okNext ? 'next' : 'block';
+          const icon = pc.okNow ? '✓' : pc.okNext ? '…' : '×';
+          let txt;
+          if (pc.isMinRule) {
+            txt = pc.okNow
+              ? `${icon} Exige ${c.minPeriod}º período (atual: ${this._currentPeriod}º)`
+              : `${icon} Exige estar no ${c.minPeriod}º período (não vale regra +2)`;
+          } else {
+            txt = pc.okNow
+              ? `${icon} ${c.period}º período (atual ${this._currentPeriod}º libera até ${maxP}º)`
+              : `${icon} ${c.period}º período (atual ${this._currentPeriod}º libera até ${maxP}º; precisa estar no ${pc.requiredPeriod}º)`;
+          }
+          periodInfoHtml = `<div class="link-group"><strong>Período:</strong><span class="per-badge ${cls}">${txt}</span></div>`;
+        } else if (c.minPeriod) {
+          periodInfoHtml = `<div class="link-group"><strong>Período:</strong><span class="per-badge">Exige estar no ${c.minPeriod}º período (defina o período atual no topo)</span></div>`;
+        }
+
+        const prereqHtml = c.prereqs.length
+          ? c.prereqs
+              .map((p) => {
+                const pst = this._statusOf(p);
+                const icon = pst === 'done' ? '✓' : pst === 'doing' ? '…' : '×';
+                return `<button class="chip" data-id="${p}">${icon} ${p} · ${COURSE_MAP[p].name}</button>`;
+              })
+              .join('')
+          : '<span style="color:var(--text-muted)">Nenhum</span>';
+
+        const nextHtml = CHILDREN[c.id].length
+          ? CHILDREN[c.id]
+              .map((n) => `<button class="chip" data-id="${n}">${n} · ${COURSE_MAP[n].name}</button>`)
+              .join('')
+          : '<span style="color:var(--text-muted)">Nenhuma</span>';
+
+        el.classList.add('show');
+        el.innerHTML = `
+          <div class="detail-top">
+            <div>
+              <div class="detail-title">${c.name} <span style="color:var(--text-muted);font-weight:500">(${c.id})</span></div>
+              <div class="detail-sub">${STATUS_META[st].label} · ${c.period}º período${impact > 0 ? ` · Destrava ${impact} matéria${impact > 1 ? 's' : ''} à frente` : ''}</div>
+            </div>
+            <div class="status-actions">
+              <button data-set="pending" class="s-pend ${isPend ? 'active' : ''}">Pendente</button>
+              <button data-set="doing" class="s-doing ${isDoing ? 'active' : ''}">Cursando</button>
+              <button data-set="done" class="s-done ${isDone ? 'active' : ''}">Concluída</button>
+              <button data-close="1" title="Fechar (Esc)">✕</button>
+            </div>
+          </div>
+          <div class="detail-links">
+            ${periodInfoHtml}
+            <div class="link-group"><strong>Pré-req:</strong>${prereqHtml}</div>
+            <div class="link-group"><strong>Libera:</strong>${nextHtml}</div>
+          </div>
+        `;
+      }
+
+      _updateVisuals() {
+        const sr = this.shadowRoot;
+        const anc = this._selected ? getAncestors(this._selected) : new Set();
+        const desc = this._selected ? getDescendants(this._selected) : new Set();
+
+        sr.querySelectorAll('.node[data-id]').forEach((el) => {
+          const id = el.dataset.id;
+          const st = this._statusOf(id);
+          el.classList.remove('st-done', 'st-doing', 'st-available', 'st-next', 'st-blocked', 'selected', 'hl-anc', 'hl-desc', 'dimmed');
+          el.classList.add(`st-${st}`);
+
+          const lockEl = el.querySelector('.lock-ico');
+          if (lockEl) {
+            const c = COURSE_MAP[id];
+            const pc = this._periodCheck(c);
+            const lockedByPeriod = pc.active && !pc.okNow && st !== 'done' && st !== 'doing';
+            lockEl.hidden = !lockedByPeriod;
+            if (lockedByPeriod) {
+              lockEl.textContent = '🔒';
+              lockEl.title = pc.isMinRule
+                ? `Exige estar no ${c.minPeriod}º período (não vale regra +2)`
+                : `No ${this._currentPeriod}º período libera até o ${Math.min(10, this._currentPeriod + 2)}º; esta matéria exige estar no ${pc.requiredPeriod}º`;
+            }
+          }
+
+          if (this._selected) {
+            if (id !== this._selected && !anc.has(id) && !desc.has(id)) {
+              el.classList.add('dimmed');
+            }
+          } else if (!this._matchesFilter(st)) {
+            el.classList.add('dimmed');
+          }
+
+          if (id === this._selected) el.classList.add('selected');
+          if (anc.has(id)) el.classList.add('hl-anc');
+          if (desc.has(id)) el.classList.add('hl-desc');
+        });
+
+        requestAnimationFrame(() => this._drawLines());
+      }
+
+      _drawLines() {
+        const sr = this.shadowRoot;
+        const canvas = sr.getElementById('graphCanvas');
+        const svg = sr.getElementById('edgesSvg');
+        const group = sr.getElementById('edgeGroup');
+        if (!canvas || !svg || !group) return;
+
+        svg.setAttribute('width', '0');
+        svg.setAttribute('height', '0');
+        const w = canvas.scrollWidth;
+        const h = canvas.scrollHeight;
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+        const wr = canvas.getBoundingClientRect();
+        const sel = this._selected;
+        const anc = sel ? getAncestors(sel) : new Set();
+        const desc = sel ? getDescendants(sel) : new Set();
+        const hasFilter = this._filter !== 'all';
+        const paths = [];
+
+        LINKED.forEach((c) => {
+          const toEl = canvas.querySelector(`.node[data-id="${c.id}"]`);
+          if (!toEl) return;
+          const tr = toEl.getBoundingClientRect();
+          const x2 = tr.left - wr.left;
+          const y2 = tr.top - wr.top + tr.height / 2;
+
+          c.prereqs.forEach((pid) => {
+            const fromEl = canvas.querySelector(`.node[data-id="${pid}"]`);
+            if (!fromEl) return;
+            const fr = fromEl.getBoundingClientRect();
+            const x1 = fr.right - wr.left;
+            const y1 = fr.top - wr.top + fr.height / 2;
+            const dx = Math.max(18, (x2 - x1) * 0.48);
+            const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+
+            let cls = '';
+            let mk = 'url(#arr)';
+            if (sel) {
+              if (c.id === sel || (anc.has(c.id) && anc.has(pid))) {
+                cls = 'hl-anc';
+                mk = 'url(#arrAnc)';
+              } else if (pid === sel || (desc.has(pid) && desc.has(c.id))) {
+                cls = 'hl-desc';
+                mk = 'url(#arrDesc)';
+              } else {
+                cls = 'dim';
+              }
+            } else if (hasFilter && !this._matchesFilter(this._statusOf(c.id)) && !this._matchesFilter(this._statusOf(pid))) {
+              cls = 'dim';
+            }
+            paths.push(`<path d="${d}" class="${cls}" marker-end="${mk}"></path>`);
+          });
+        });
+
+        group.innerHTML = paths.join('');
+      }
+    }
+
+    if (!customElements.get('grade-utfpr-card')) {
+      customElements.define('grade-utfpr-card', GradeUtfprCard);
+    }
+  })();
+  </script>
+</body>
+</html>
